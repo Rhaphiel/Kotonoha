@@ -1,4 +1,6 @@
-# Design system
-Light: Stripe-inspired #FFFFFF / #F6F9FC / #0D253D / #533AFD. Purple-pink diagonal hero, pill buttons, 12px cards, subtle blue-gray shadow.
-Dark: Linear-inspired #010102 / #0F1011 / #F7F8F8 / #5E6AD2, #23252A 1px borders, subtle indigo glow, 8–10px corners. No large colorful glow.
-Use system fonts with Japanese fallback, tabular numbers, shared layouts, one primary action per section. No copied logos. Support system/light/dark settings.
+# Kotonoha 界面设计
+
+- 顶部是搜索、翻译、收藏和背词导航。快捷操作在内容上方。搜索与翻译输入贴近屏幕底边，并留出系统安全区。
+- 明暗主题共用 `www/styles.css` 的 `--radius`，圆角矩形使用 16px。主题通过配色区分，圆形个人头像保留圆形。
+- 使用 Kotonoha 的叶片标志及靛紫、薄荷配色。个人页默认展示叶片背景，支持用户更换本地头像和背景。
+- 截图用于参考页面结构和操作位置。产品范围包括本地词库、学习、收藏、词条互查和本地个人资料。

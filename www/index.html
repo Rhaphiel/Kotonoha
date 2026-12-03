@@ -1,41 +1,58 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kotonoha · 言の葉</title><style>
-:root{--bg:#fff;--panel:#f6f9fc;--fg:#0d253d;--muted:#657487;--accent:#533afd;--line:#e5eaf0;--radius:12px;--button:999px;--hero:linear-gradient(120deg,#533afd,#a855ef,#d91c79);--shadow:0 8px 24px #0d253d0d} [data-theme=dark]{--bg:#010102;--panel:#0f1011;--fg:#f7f8f8;--muted:#a0a3ad;--accent:#5e6ad2;--line:#23252a;--radius:10px;--button:8px;--hero:radial-gradient(ellipse at top,#292d50,#0f1011 75%);--shadow:none;color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,sans-serif}main,header,nav{max-width:760px;margin:auto}header{display:flex;align-items:center;justify-content:space-between;padding:20px}main{padding:0 20px 100px}h1,h2,p{margin:0 0 12px}h1{font-weight:400;font-size:32px}small,.muted{color:var(--muted)}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:var(--button);padding:10px 16px}button.primary{background:var(--accent);color:white;border:0}button:focus-visible,input:focus-visible{outline:2px solid var(--accent)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin:12px 0;box-shadow:var(--shadow)}.hero{background:var(--hero);color:white;padding:28px 24px 42px;border-radius:var(--radius);clip-path:polygon(0 0,100% 0,100% 88%,0 100%)}[data-theme=dark] .hero{clip-path:none;border:1px solid var(--line)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.num{font-size:32px;font-weight:500;font-variant-numeric:tabular-nums}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.word{font-size:48px;text-align:center;font-weight:400}.center{text-align:center}.study{min-height:260px;display:grid;align-content:center;gap:10px}.full{width:100%}nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:12px 4px max(12px,env(safe-area-inset-bottom))}nav button{border:0;background:none;padding:8px;font-size:13px}nav button.active{color:var(--accent);font-weight:700}input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;max-width:100%}label{display:block;margin:8px 0}label input{width:100%}progress{width:100%;accent-color:var(--accent)}.bar{background:var(--accent);border-radius:4px;min-height:3px;width:70%;margin:auto}.chart{display:flex;align-items:end;gap:8px;height:130px}.chart>div{flex:1;text-align:center}dialog{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:12px;width:min(92%,460px)}dialog::backdrop{background:#0008}button:disabled{opacity:.5;cursor:default}.tag{font-size:12px;color:var(--muted)}
-</style><header><div><b style="font-size:23px">Kotonoha<span style="color:var(--accent)">.</span></b><br><small>言の葉 / JAPANESE</small></div><button id="theme" aria-label="切换主题">◐</button></header><main id="app"></main><nav id="nav"></nav><dialog id="editor"><form id="editform"><h2>编辑单词</h2><div id="fields"></div><div class="row"><button class="primary" type="submit">保存</button><button type="button" onclick="editor.close()">取消</button></div></form></dialog><input type="file" id="importer" accept=".json,.csv" hidden><script>
-const seed=`会う|あう|见面|五段动词|友達に会う。|N5
-行く|いく|去|五段动词|学校へ行く。|N5
-来る|くる|来|カ变动词|明日来ます。|N5
-食べる|たべる|吃|一段动词|朝ご飯を食べる。|N5
-飲む|のむ|喝|五段动词|水を飲む。|N5
-読む|よむ|读|五段动词|本を読む。|N5
-書く|かく|写|五段动词|手紙を書く。|N5
-聞く|きく|听；询问|五段动词|先生に聞く。|N5
-見る|みる|看|一段动词|映画を見る。|N5
-話す|はなす|说话|五段动词|日本語を話す。|N5
-買う|かう|买|五段动词|パンを買う。|N5
-待つ|まつ|等待|五段动词|バスを待つ。|N5
-帰る|かえる|回去|五段动词|家に帰る。|N5
-起きる|おきる|起床|一段动词|七時に起きる。|N5
-寝る|ねる|睡觉|一段动词|早く寝る。|N5
-新しい|あたらしい|新的|イ形容词|新しい本。|N5
-古い|ふるい|旧的|イ形容词|古い建物。|N5
-静か|しずか|安静|ナ形容词|静かな町。|N5
-便利|べんり|方便|ナ形容词|便利な店。|N5
-学校|がっこう|学校|名词|学校で勉強する。|N5
-嬉しい|うれしい|高兴|イ形容词|会えて嬉しい。|N4
-楽しい|たのしい|愉快|イ形容词|楽しい旅行。|N5
-贈る|おくる|赠送|五段动词|花を贈る。|N4
-送る|おくる|发送；送行|五段动词|メールを送る。|N4
-聴く|きく|聆听|五段动词|音楽を聴く。|N4
-辛い|からい|辣|イ形容词|辛い料理。|N5
-辛い|つらい|痛苦|イ形容词|辛い経験。|N4
-喜び|よろこび|喜悦|名词|喜びを分かち合う。|N4
-始まる|はじまる|开始（自动词）|五段动词|授業が始まる。|N4
-始める|はじめる|开始（他动词）|一段动词|勉強を始める。|N4`;
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2);const fresh=()=>({words:seed.split('\n').map((s,i)=>{let [word,kana,meaning,type,example,level]=s.split('|');return {id:'s'+i,word,kana,meaning,type,example,level,stage:0,due:0}}),logs:[],goal:20,theme:'system'});let db;try{db=JSON.parse(localStorage.getItem('kotonoha-v1'))||fresh()}catch{db=fresh()}const save=()=>{try{localStorage.setItem('kotonoha-v1',JSON.stringify(db))}catch{alert('本地存储失败，请导出备份。')}};const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const day=t=>new Date(t).toLocaleDateString('en-CA');let page='home',queue=[],pos=0,reveal=false,mode='card',query='',level='all',editing=null,answered=false;const app=document.getElementById('app');const editor=document.getElementById('editor');const media=matchMedia('(prefers-color-scheme: dark)');function theme(){document.documentElement.dataset.theme=db.theme==='system'?(media.matches?'dark':'light'):db.theme}media.addEventListener('change',theme);theme();document.getElementById('theme').onclick=()=>{db.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';theme();save();if(page==='settings')render()};function go(p){page=p;render()}function start(kind='all',m='card'){mode=m;let due=db.words.filter(w=>w.stage>0&&w.due<=Date.now()),newWords=db.words.filter(w=>!w.stage&&w.due<=Date.now()),remaining=Math.max(0,db.goal-new Set(db.logs.filter(l=>l.isNew&&day(l.time)===day(Date.now())).map(l=>l.id)).size);queue=(kind==='wrong'?db.words.filter(w=>w.wrong):kind==='review'?due:kind==='new'?newWords.slice(0,remaining):[...due,...newWords.slice(0,remaining)]).map(w=>w.id);pos=0;reveal=false;answered=false;go('study')}
-function rate(r){let w=db.words.find(w=>w.id===queue[pos]);if(!w)return;let isNew=!w.stage&&!db.logs.some(l=>l.id===w.id);let intervals=[0,1,3,7,15,30,60];if(r===0){w.stage=1;w.due=Date.now()+300000;w.wrong=true}else if(r===1){w.stage=Math.max(1,w.stage-1);w.due=Date.now()+1800000;w.wrong=true}else{w.stage=Math.min(6,w.stage+1);w.due=Date.now()+intervals[w.stage]*86400000;w.wrong=false}db.logs.push({id:w.id,time:Date.now(),rating:r,isNew});save();pos++;reveal=false;answered=false;render()}
-function speak(){let w=db.words.find(w=>w.id===queue[pos]);if(!w||!('speechSynthesis'in window)){alert('当前设备不支持网页语音合成');return}let u=new SpeechSynthesisUtterance(w.kana);u.lang='ja-JP';let v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('ja'));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}function check(){let w=db.words.find(w=>w.id===queue[pos]);let a=document.getElementById('answer').value.trim().normalize('NFKC');let ok=a===w.kana||a===w.word;answered=true;reveal=true;render();document.getElementById('feedback').textContent=ok?'回答正确':'正确答案：'+w.kana;}
-function render(){let today=db.logs.filter(l=>day(l.time)===day(Date.now())),due=db.words.filter(w=>w.stage&&w.due<=Date.now()).length;document.getElementById('nav').innerHTML=[['home','首页'],['study','学习'],['book','词库'],['stats','统计'],['settings','设置']].map(([p,n])=>`<button class="${p===page?'active':''}" onclick="go('${p}')">${n}</button>`).join('');if(page==='home'){app.innerHTML=`<div class="panel" style="padding:12px"><input class="full" id="homeSearch" placeholder="查单词：汉字、假名、中文" oninput="homeLookup(this.value)"><div id="homeResults"></div></div><section class="hero"><small style="color:inherit">YOUR DAILY JAPANESE</small><h1>一日一歩。</h1><p>Words build worlds.</p></section><div class="panel"><div class="row between"><b>今日学习</b><small>${today.length} 次练习</small></div><progress max="${db.goal}" value="${Math.min(today.length,db.goal)}"></progress><div class="grid"><div><small>未学词汇</small><div class="num">${db.words.filter(w=>!w.stage).length}</div></div><div><small>待复习</small><div class="num">${due}</div></div></div><button class="primary full" onclick="start()">开始今日学习 →</button></div><div class="grid"><button onclick="start('new')">新词学习</button><button onclick="start('review')">到期复习</button><button onclick="start('wrong')">错词重练</button><button onclick="start('all','typing')">假名拼写</button><button onclick="start('all','listen')">听写练习</button></div>`}else if(page==='study'){let w=db.words.find(w=>w.id===queue[pos]);if(!w){app.innerHTML=`<div class="panel center"><h2>${queue.length?'本轮学习完成':'暂无学习任务'}</h2><p class="muted">${queue.length?'已练习 '+pos+' 个单词':'可以添加新词或稍后复习。'}</p><button class="primary" onclick="start()">开始新一轮</button></div>`;return}app.innerHTML=`<div class="row between"><small>VOCABULARY SESSION</small><small>${pos+1} / ${queue.length}</small></div><progress max="${queue.length}" value="${pos}"></progress><div class="panel study center"><small>${esc(w.type)} · ${esc(w.level)}</small><div class="word" lang="ja">${mode==='listen'&&!reveal?'♪':mode==='typing'&&!reveal?esc(w.meaning):esc(w.word)}</div><div><button onclick="speak()">▶ 发音</button></div>${reveal?`<h2 lang="ja">${esc(w.kana)}</h2><p>${esc(w.meaning)}</p><p lang="ja">${esc(w.example)}</p><p id="feedback"></p>`:mode==='card'?'<small>先回忆读音与释义</small>':'<form onsubmit="event.preventDefault();check()"><input id="answer" placeholder="输入假名" required><button>检查</button></form>'}</div>${reveal?'<div class="row"><button onclick="rate(0)">不认识</button><button onclick="rate(1)">模糊</button><button class="primary" onclick="rate(2)">认识</button></div>':'<button class="primary full" onclick="reveal=true;render()">显示答案</button>'}`;}else if(page==='book'){app.innerHTML=`<div class="row between"><h1>Vocabulary.</h1><button class="primary" onclick="edit()">＋ 添加</button></div><div class="row"><input id="search" placeholder="搜索汉字、假名、释义" value="${esc(query)}"><select id="level"><option value="all">全部等级</option>${['N5','N4','N3','N2','N1','自定义'].map(l=>`<option>${l}</option>`).join('')}</select></div><div class="row" style="margin-top:12px"><button onclick="importer.click()">导入词库</button><button onclick="exportData(false)">导出词库</button></div><div id="results"></div>`;document.getElementById('level').value=level;document.getElementById('search').oninput=e=>{query=e.target.value;list()};document.getElementById('level').onchange=e=>{level=e.target.value;list()};list()}else if(page==='stats'){let days=Array.from({length:7},(_,i)=>{let d=new Date();d.setDate(d.getDate()-6+i);return {label:d.getDate(),n:db.logs.filter(l=>day(l.time)===day(d)).length}});let max=Math.max(1,...days.map(d=>d.n));app.innerHTML=`<h1>Statistics.</h1><div class="grid"><div class="panel"><small>已学习词汇</small><div class="num">${db.words.filter(w=>w.stage).length}</div></div><div class="panel"><small>累计练习</small><div class="num">${db.logs.length}</div></div><div class="panel"><small>自评认识率</small><div class="num">${db.logs.length?Math.round(100*db.logs.filter(l=>l.rating===2).length/db.logs.length):0}%</div></div><div class="panel"><small>错词</small><div class="num">${db.words.filter(w=>w.wrong).length}</div></div></div><div class="panel"><b>最近七天</b><div class="chart">${days.map(d=>`<div><small>${d.n}</small><div class="bar" style="height:${d.n/max*90}px"></div><small>${d.label}日</small></div>`).join('')}</div></div>`}else{app.innerHTML=`<h1>Settings.</h1><div class="panel"><label>外观主题 <select onchange="db.theme=this.value;theme();save()">${[['system','跟随系统'],['light','明亮'],['dark','暗黑']].map(([v,n])=>`<option value="${v}" ${db.theme===v?'selected':''}>${n}</option>`).join('')}</select></label><label>每日新词目标 <input type="number" min="1" max="200" value="${db.goal}" onchange="db.goal=Math.max(1,Math.min(200,Number(this.value)||20));this.value=db.goal;save()"></label></div><div class="panel"><button onclick="exportData(true)">导出完整备份</button><p class="muted">数据保存在当前浏览器。清除浏览器数据前请备份。</p></div><small>Kotonoha v0.1 · 本地学习版</small>`}}
-function homeLookup(q){const el=document.getElementById('homeResults');const norm=s=>String(s??'').normalize('NFKC').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).toLowerCase();q=norm(q.trim());if(!q){el.innerHTML='';return}const matches=db.words.filter(w=>[w.word,w.kana,w.meaning].some(v=>norm(v).includes(q)));el.innerHTML=matches.length?matches.slice(0,30).map(w=>`<div class="panel"><b lang="ja">${esc(w.word)}</b> <small>${esc(w.kana)} · ${esc(w.type)}</small><p>${esc(w.meaning)}</p><small>${esc(w.example)}</small></div>`).join(''):'<p class="muted">本地示例词库无匹配结果</p>';}
-function list(){let ws=db.words.filter(w=>(level==='all'||w.level===level)&&[w.word,w.kana,w.meaning].some(s=>s.toLowerCase().includes(query.toLowerCase())));document.getElementById('results').innerHTML=`<p class="muted">${ws.length} 个单词</p>`+ws.map(w=>`<div class="panel row between"><div><b lang="ja">${esc(w.word)}</b> <small>${esc(w.kana)}</small><br>${esc(w.meaning)} <span class="tag">${esc(w.level)}</span></div><button data-id="${esc(w.id)}" onclick="edit(this.dataset.id)">编辑</button></div>`).join('')}
-const keys=[['word','日语单词'],['kana','假名'],['meaning','中文释义'],['type','词性'],['example','例句'],['level','等级']];function edit(id){editing=id||null;let w=db.words.find(w=>w.id===id)||{};document.getElementById('fields').innerHTML=keys.map(([k,n])=>`<label>${n}<input name="${k}" value="${esc(w[k]||'')}" ${['word','kana','meaning'].includes(k)?'required':''}></label>`).join('')+(id?'<button type="button" onclick="removeWord()">删除单词</button>':'');editor.showModal()}function removeWord(){if(confirm('删除该单词及其学习记录？')){db.words=db.words.filter(w=>w.id!==editing);db.logs=db.logs.filter(l=>l.id!==editing);save();editor.close();render()}}document.getElementById('editform').onsubmit=e=>{e.preventDefault();let w=Object.fromEntries(new FormData(e.target));for(let k in w)w[k]=w[k].trim();if(!w.word||!w.kana||!w.meaning)return;w.level=w.level||'自定义';if(editing)Object.assign(db.words.find(x=>x.id===editing),w);else db.words.push({...w,id:uid(),stage:0,due:0});save();editor.close();render()};function exportData(full){let a=document.createElement('a');let url=URL.createObjectURL(new Blob([JSON.stringify(full?db:db.words.map(w=>Object.fromEntries(keys.map(([k])=>[k,w[k]]))),null,2)],{type:'application/json'}));a.href=url;a.download=full?'kotonoha-backup.json':'kotonoha-words.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}const importer=document.getElementById('importer');function csv(s){let rows=[],row=[],v='',q=false;for(let i=0;i<s.length;i++){let c=s[i];if(c==='"'){if(q&&s[i+1]==='"'){v+='"';i++}else q=!q}else if(!q&&c===','){row.push(v);v=''}else if(!q&&c==='\n'){row.push(v.replace(/\r$/,''));rows.push(row);row=[];v=''}else v+=c}if(q)throw Error('CSV 引号不完整');if(v||row.length){row.push(v.replace(/\r$/,''));rows.push(row)}let h=rows.shift();return rows.filter(r=>r.some(Boolean)).map(r=>Object.fromEntries(h.map((k,i)=>[k.trim(),r[i]||''])))}importer.onchange=async()=>{try{let f=importer.files[0];if(!f)return;let s=(await f.text()).replace(/^\uFEFF/,'');let x=f.name.endsWith('.csv')?csv(s):JSON.parse(s);if(!Array.isArray(x)){if(!Array.isArray(x.words)||!Array.isArray(x.logs)||!x.words.every(w=>typeof w.id==='string'&&typeof w.word==='string'&&typeof w.kana==='string'&&typeof w.meaning==='string'&&Number.isFinite(w.stage)&&Number.isFinite(w.due))||!x.logs.every(l=>typeof l.id==='string'&&Number.isFinite(l.time)&&[0,1,2].includes(l.rating)))throw Error('备份格式错误');if(confirm('恢复备份将覆盖当前数据，继续？')){db={...fresh(),...x,goal:Math.max(1,Math.min(200,Number(x.goal)||20))};save();theme();render()}return}let n=0;for(let w of x){if(!w||!['word','kana','meaning'].every(k=>typeof w[k]==='string'&&w[k].trim()))continue;if(db.words.some(a=>a.word===w.word&&a.kana===w.kana))continue;db.words.push({...Object.fromEntries(keys.map(([k])=>[k,String(w[k]||'')])),id:uid(),stage:0,due:0,level:w.level||'自定义'});n++}save();render();alert('成功导入 '+n+' 个单词')}catch(e){alert('导入失败：'+e.message)}finally{importer.value=''}};render();
-</script></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Kotonoha · 言の葉</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="words.js" defer></script>
+  <script src="core.js" defer></script>
+  <script src="interface.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="masthead">
+      <div class="brand-line">
+        <button type="button" class="brand" onclick="go('home')"><span class="brand-symbol" id="brand-symbol"></span>Kotonoha</button>
+        <div class="header-actions">
+          <button type="button" class="icon-button" id="theme" onclick="toggleTheme()" aria-label="切换主题"></button>
+          <button type="button" class="icon-button avatar" id="open-profile" onclick="go('profile')" aria-label="我的资料"></button>
+        </div>
+      </div>
+      <nav id="nav" class="tabs" aria-label="主导航"></nav>
+    </header>
+    <main id="app"></main>
+  </div>
+
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="editform">
+      <h2 id="editor-title">编辑单词</h2>
+      <div id="fields"></div>
+      <div class="row">
+        <button class="primary" type="submit">保存</button>
+        <button type="button" onclick="this.closest('dialog').close()">取消</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="word-detail" aria-labelledby="detail-title"></dialog>
+  <dialog id="profile-editor" aria-labelledby="profile-title">
+    <form id="profile-form" onsubmit="submitProfile(event)">
+      <h2 id="profile-title">编辑资料</h2>
+      <label>昵称 <input name="nickname" placeholder="输入昵称" maxlength="32"></label>
+      <label>签名 <input name="bio" placeholder="输入签名" maxlength="120"></label>
+      <label>性别 <select name="gender"><option value="">未设置</option><option>女</option><option>男</option><option>其他</option></select></label>
+      <div class="row">
+        <button type="button" onclick="document.getElementById('avatar-file').click()">更换头像</button>
+        <button type="button" onclick="document.getElementById('cover-file').click()">更换背景</button>
+      </div>
+      <div class="row">
+        <button type="submit" class="primary">保存</button>
+        <button type="button" onclick="this.closest('dialog').close()">关闭</button>
+      </div>
+    </form>
+  </dialog>
+  <input type="file" id="importer" accept=".json,.csv" hidden>
+  <input type="file" id="avatar-file" accept="image/jpeg,image/png,image/webp" onchange="updateProfileImage(this,'avatar')" hidden>
+  <input type="file" id="cover-file" accept="image/jpeg,image/png,image/webp" onchange="updateProfileImage(this,'cover')" hidden>
+</body>
+</html>
